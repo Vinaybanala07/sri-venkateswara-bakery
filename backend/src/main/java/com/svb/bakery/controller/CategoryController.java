@@ -5,6 +5,7 @@ import com.svb.bakery.entity.Category;
 import com.svb.bakery.service.CategoryService;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -25,7 +26,8 @@ public class CategoryController {
         return categoryService.getAllCategories();
     }
 
-    // Create a new category
+    // Create a new category (ADMIN only)
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public Category createCategory(@RequestBody Category category) {
         return categoryService.createCategory(category);
