@@ -1,3 +1,4 @@
+
 package com.svb.bakery.exception;
 
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,20 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
+                .body(response);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalArgument(
+            IllegalArgumentException ex) {
+
+        Map<String, String> response = Map.of(
+                "error", ex.getMessage(),
+                "status", "400"
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
                 .body(response);
     }
 }

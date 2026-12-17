@@ -1,0 +1,41 @@
+
+/* AUTHENTICATION HEADER - LOGIN & REGISTER */
+
+.auth-header {
+  width: 100%;
+  min-height: 130px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 15px 20px;
+  background: #fffaf3;
+}
+
+.auth-logo {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+}
+
+.auth-logo img {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #6b422e;
+  box-shadow: 0 4px 12px rgba(61, 40, 31, 0.15);
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .auth-header {
+    min-height: 105px;
+  }
+
+  .auth-logo img {
+    width: 85px;
+    height: 85px;
+  }
+}
