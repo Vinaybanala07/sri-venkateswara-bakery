@@ -1,10 +1,9 @@
-
 import { useState } from 'react'
 import { useCart } from '../context/CartContext'
 import { useNavigate } from 'react-router-dom'
 
 function Checkout() {
-  const { cartItems, cartTotal } = useCart()
+  const { cartItems, cartTotal, removeFromCart } = useCart()
   const navigate = useNavigate()
 
   const [address, setAddress] = useState({
@@ -19,6 +18,7 @@ function Checkout() {
 
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [loading, setLoading] = useState(false)
 
   const handleChange = (e) => {
     setAddress({
@@ -27,13 +27,13 @@ function Checkout() {
     })
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     setError('')
     setSuccess('')
 
-    if (address.phone.length !== 10) {
+    if (!/^\d{10}$/.test(address.phone)) {
       setError('Enter a valid 10-digit phone number.')
       return
     }
@@ -43,12 +43,81 @@ function Checkout() {
       return
     }
 
-    localStorage.setItem(
-      'bakeryDeliveryAddress',
-      JSON.stringify(address)
-    )
+    const token = localStorage.getItem('token')
 
-    setSuccess('Delivery address saved successfully!')
+    if (!token) {
+      navigate('/login', {
+        state: { from: '/checkout' },
+      })
+      return
+    }
+
+    if (cartItems.length === 0) {
+      setError('Your cart is empty.')
+      return
+    }
+
+    const orderData = {
+      customerName: address.name,
+      phone: address.phone,
+      houseNumber: address.houseNumber,
+      street: address.street,
+      city: address.city,
+      state: address.state,
+      pincode: address.pincode,
+      items: cartItems.map((item) => ({
+        productId: item.id,
+        quantity: item.quantity,
+      })),
+    }
+
+    try {
+      setLoading(true)
+
+      const response = await fetch(
+        'http://localhost:8080/api/orders',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(orderData),
+        }
+      )
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || data.error || 'Failed to place order.'
+        )
+      }
+
+      localStorage.setItem(
+        'bakeryDeliveryAddress',
+        JSON.stringify(address)
+      )
+
+      // Clear cart after successful order placement
+      cartItems.forEach((item) => {
+        removeFromCart(item.id)
+      })
+
+      setSuccess(`Order #${data.orderId} placed successfully!`)
+
+      navigate('/my-orders', {
+        state: {
+          orderSuccess: true,
+          orderId: data.orderId,
+        },
+      })
+
+    } catch (err) {
+      setError(err.message || 'Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -145,11 +214,16 @@ function Checkout() {
                 required
               />
 
-              {error && <p>{error}</p>}
-              {success && <p>{success}</p>}
+              {error && (
+                <p style={{ color: 'red' }}>{error}</p>
+              )}
 
-              <button type="submit">
-                Save Delivery Address
+              {success && (
+                <p style={{ color: 'green' }}>{success}</p>
+              )}
+
+              <button type="submit" disabled={loading}>
+                {loading ? 'Placing Order...' : 'Place Order'}
               </button>
 
             </form>
@@ -163,6 +237,7 @@ function Checkout() {
                 <p>
                   {item.name} × {item.quantity}
                 </p>
+
                 <strong>
                   ₹{(item.price * item.quantity).toFixed(2)}
                 </strong>

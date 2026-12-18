@@ -12,6 +12,7 @@ import Register from './pages/Register'
 import Login from './pages/Login'
 import Checkout from './pages/Checkout'
 import MyOrders from './pages/MyOrders'
+import AdminOrders from './pages/AdminOrders'
 
 import './App.css'
 
@@ -46,6 +47,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/my-orders" element={<MyOrders />} />
+        <Route path="/admin/orders" element={<AdminOrders />} />
       </Routes>
 
       {!isAuthPage && !isCheckoutPage && <Footer />}
